@@ -321,6 +321,156 @@ export const proveedores = {
   listar: () => apiFetch<any[]>('/proveedores'),
 };
 
+export interface Factura {
+  id: string;
+  tipo: string;
+  numero: string;
+  fecha: string;
+  contraparte: string;
+  cif: string | null;
+  baseImponible: string;
+  ivaPct: string;
+  cuotaIva: string;
+  total: string;
+  estado: string;
+  fechaPago: string | null;
+  ubicacion: string | null;
+  notas: string | null;
+  activo: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ResumenFacturacion {
+  numeroFacturas: number;
+  baseImponible: number;
+  cuotaIva: number;
+  total: number;
+  pendiente: number;
+  pagado: number;
+  porTipo: Record<string, { baseImponible: number; cuotaIva: number; total: number; numero: number }>;
+}
+
+export type FiltrosFacturacion = {
+  q?: string;
+  tipo?: string;
+  estado?: string;
+  desde?: string;
+  hasta?: string;
+};
+
+function queryFacturacion(filtros: FiltrosFacturacion = {}) {
+  const query = new URLSearchParams();
+  Object.entries(filtros).forEach(([clave, valor]) => { if (valor !== undefined && valor !== '') query.set(clave, valor); });
+  return query.toString() ? `?${query.toString()}` : '';
+}
+
+export const facturacion = {
+  listar: (filtros?: FiltrosFacturacion) => apiFetch<Factura[]>(`/facturacion/facturas${queryFacturacion(filtros)}`),
+  resumen: (filtros?: FiltrosFacturacion) => apiFetch<ResumenFacturacion>(`/facturacion/resumen${queryFacturacion(filtros)}`),
+  crear: (data: Record<string, unknown>) => apiFetch<Factura>('/facturacion/facturas', { method: 'POST', body: JSON.stringify(data) }),
+  actualizar: (id: string, data: Record<string, unknown>) => apiFetch<Factura>(`/facturacion/facturas/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  eliminar: (id: string) => apiFetch<{ borrada: boolean; mensaje: string }>(`/facturacion/facturas/${id}`, { method: 'DELETE' }),
+  exportar: (filtros?: FiltrosFacturacion) => apiFetch<{ nombre: string; formato: string; contenido: string }>(`/facturacion/exportar${queryFacturacion(filtros)}`),
+  plantilla: () => apiFetch<{ nombre: string; formato: string; contenido: string }>('/facturacion/plantilla'),
+  importar: (csv: string) => apiFetch<{ creadas: number; avisos: string[]; errores: string[]; facturas: Factura[] }>('/facturacion/importar', { method: 'POST', body: JSON.stringify({ csv }) }),
+};
+
+export interface ProyectoCuenta {
+  id: string;
+  nombre: string;
+  socio: string | null;
+  tiendaId: string | null;
+  tienda?: { id: string; nombre: string; codigo: string } | null;
+  notas: string | null;
+  activo: boolean;
+  totalAbonado: number;
+  totalPagado: number;
+  totalAjustes: number;
+  saldo: number;
+  numeroAbonos: number;
+  numeroPagos: number;
+  abonos?: AbonoProyecto[];
+  pagos?: PagoProyecto[];
+}
+
+export interface LineaAbono {
+  id: string;
+  articuloId: string;
+  articuloTallaId: string | null;
+  cantidad: number;
+  precioCoste: string;
+  articulo?: { id: string; codigo: string; nombreModelo: string; descripcion?: string | null };
+  articuloTalla?: { id: string; tallaValor: { valor: string } } | null;
+}
+
+export interface AbonoProyecto {
+  id: string;
+  proyectoId: string;
+  referencia: string;
+  fecha: string;
+  total: string;
+  estado: string;
+  notas: string | null;
+  activo: boolean;
+  lineas: LineaAbono[];
+  proyecto?: { id: string; nombre: string };
+}
+
+export interface PagoProyecto {
+  id: string;
+  proyectoId: string;
+  fecha: string;
+  importe: string;
+  tipo: string;
+  concepto: string;
+  notas: string | null;
+  activo: boolean;
+}
+
+export type DatosAbono = {
+  proyectoId: string;
+  referencia: string;
+  fecha?: string;
+  notas?: string | null;
+  lineas: Array<{ articuloId: string; articuloTallaId?: string | null; cantidad: number; precioCoste: number }>;
+};
+
+export type DatosProyecto = {
+  nombre?: string;
+  socio?: string | null;
+  tiendaId?: string | null;
+  notas?: string | null;
+  activo?: boolean;
+};
+
+export const cuentas = {
+  proyectos: () => apiFetch<ProyectoCuenta[]>('/cuentas/proyectos'),
+  proyecto: (id: string) => apiFetch<ProyectoCuenta>(`/cuentas/proyectos/${id}`),
+  crearProyecto: (data: DatosProyecto) => apiFetch<ProyectoCuenta>('/cuentas/proyectos', { method: 'POST', body: JSON.stringify(data) }),
+  actualizarProyecto: (id: string, data: DatosProyecto) => apiFetch<ProyectoCuenta>(`/cuentas/proyectos/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  eliminarProyecto: (id: string) => apiFetch<{ borrado: boolean; mensaje: string }>(`/cuentas/proyectos/${id}`, { method: 'DELETE' }),
+  crearPago: (proyectoId: string, data: { importe: number; concepto?: string; tipo?: string; fecha?: string; notas?: string | null }) =>
+    apiFetch<PagoProyecto>(`/cuentas/proyectos/${proyectoId}/pagos`, { method: 'POST', body: JSON.stringify(data) }),
+  eliminarPago: (id: string) => apiFetch<{ borrado: boolean; mensaje: string }>(`/cuentas/pagos/${id}`, { method: 'DELETE' }),
+  abonos: (params: { proyectoId?: string; estado?: string; q?: string } = {}) => {
+    const query = new URLSearchParams();
+    Object.entries(params).forEach(([clave, valor]) => { if (valor !== undefined && valor !== '') query.set(clave, valor); });
+    const sufijo = query.toString();
+    return apiFetch<AbonoProyecto[]>(`/cuentas/abonos${sufijo ? `?${sufijo}` : ''}`);
+  },
+  abono: (id: string) => apiFetch<AbonoProyecto>(`/cuentas/abonos/${id}`),
+  crearAbono: (data: DatosAbono) => apiFetch<AbonoProyecto>('/cuentas/abonos', { method: 'POST', body: JSON.stringify(data) }),
+  actualizarAbono: (id: string, data: DatosAbono) => apiFetch<AbonoProyecto>(`/cuentas/abonos/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  aplicarAbono: (id: string) => apiFetch<AbonoProyecto>(`/cuentas/abonos/${id}/aplicar`, { method: 'POST' }),
+  anularAbono: (id: string) => apiFetch<AbonoProyecto>(`/cuentas/abonos/${id}/anular`, { method: 'POST' }),
+  eliminarAbono: (id: string) => apiFetch<{ borrado: boolean; mensaje: string }>(`/cuentas/abonos/${id}`, { method: 'DELETE' }),
+  resumen: () => apiFetch<{ proyectos: number; totalAbonado: number; totalPagado: number; totalAjustes: number; saldo: number }>('/cuentas/resumen'),
+  exportarAbonos: (proyectoId?: string) => apiFetch<{ nombre: string; formato: string; contenido: string }>(`/cuentas/exportar-abonos${proyectoId ? `?proyectoId=${encodeURIComponent(proyectoId)}` : ''}`),
+  plantillaAbonos: () => apiFetch<{ nombre: string; formato: string; contenido: string }>('/cuentas/plantilla-abonos'),
+  importarAbonos: (csv: string) => apiFetch<{ creados: number; errores: string[]; abonos: AbonoProyecto[] }>('/cuentas/importar-abonos', { method: 'POST', body: JSON.stringify({ csv }) }),
+};
+
 export const catalogos = {
   grupos: () => apiFetch<Catalogo[]>('/catalogos/grupos'),
   secciones: () => apiFetch<Catalogo[]>('/catalogos/secciones'),

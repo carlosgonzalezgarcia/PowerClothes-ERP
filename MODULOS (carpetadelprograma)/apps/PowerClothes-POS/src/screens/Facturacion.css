@@ -1,0 +1,171 @@
+.facturacion-container {
+  gap: 8px;
+}
+
+.facturacion-subtitulo {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.facturacion-acciones,
+.facturacion-acciones-fila {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.facturacion-filtros {
+  align-items: flex-end;
+}
+
+.facturacion-filtros .input {
+  min-width: 160px;
+  height: 31px;
+  font-size: 12px;
+}
+
+.facturacion-fecha {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.facturacion-tabla {
+  overflow-x: auto;
+}
+
+.facturacion-tabla table {
+  font-size: 12px;
+  min-width: 860px;
+}
+
+.facturacion-tabla td {
+  vertical-align: middle;
+}
+
+.facturacion-secundario {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.facturacion-estado {
+  display: inline-block;
+  padding: 2px 7px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  font-size: 11px;
+  text-transform: capitalize;
+}
+
+.facturacion-estado--pendiente {
+  color: var(--color-warning);
+  border-color: var(--color-warning);
+}
+
+.facturacion-estado--parcial {
+  color: var(--color-info);
+  border-color: var(--color-info);
+}
+
+.facturacion-estado--pagada {
+  color: var(--color-success);
+  border-color: var(--color-success);
+}
+
+.facturacion-estado--anulada {
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+}
+
+.facturacion-modal-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: color-mix(in srgb, var(--color-hex-000) 55%, transparent);
+}
+
+.facturacion-modal {
+  width: min(860px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.facturacion-modal__cabecera,
+.facturacion-modal__acciones,
+.facturacion-totales {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.facturacion-modal__cabecera h3 {
+  margin: 0;
+  color: var(--accent-primary);
+}
+
+.facturacion-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.facturacion-form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.facturacion-form-grid .input {
+  height: 32px;
+  font-size: 13px;
+}
+
+.facturacion-form-grid textarea.input {
+  height: auto;
+  resize: vertical;
+}
+
+.facturacion-form-ancho {
+  grid-column: 1 / -1;
+}
+
+.facturacion-totales {
+  justify-content: flex-end;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  font-size: 13px;
+}
+
+.facturacion-totales strong {
+  color: var(--accent-primary);
+}
+
+.facturacion-modal__acciones {
+  justify-content: flex-end;
+}
+
+@media (max-width: 760px) {
+  .facturacion-form-grid {
+    grid-template-columns: 1fr;
+  }
+}

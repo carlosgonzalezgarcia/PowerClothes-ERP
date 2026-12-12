@@ -8,3 +8,6 @@ export * from './csv-exportacion.js';
 export * from './csv-compras.js';
 export * from './exportacion.js';
 export * from './catalogo.js';
+export * from './facturacion.js';
+export * from './csv-abonos.js';
+export * from './csv-facturas.js';

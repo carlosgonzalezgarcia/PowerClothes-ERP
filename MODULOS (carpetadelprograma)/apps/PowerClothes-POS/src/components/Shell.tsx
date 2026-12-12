@@ -26,6 +26,8 @@ import { ConfiguracionScreen } from '../screens/Configuracion';
 import { ConsolaScreen } from '../screens/Consola';
 import { VentasScreen } from '../screens/Ventas';
 import { InformesScreen } from '../screens/Informes';
+import { FacturacionScreen } from '../screens/FacturacionScreen';
+import { CuentasSociosScreen } from '../screens/CuentasSociosScreen';
 import { GaleriaScreen } from '../screens/Galeria';
 import { GestionCajasScreen } from '../screens/GestionCajas';
 import { GestionVentasScreen } from '../screens/GestionVentas';
@@ -143,6 +145,8 @@ export const Shell: React.FC<ShellProps> = ({ usuario, onLogout }) => {
       case 'informes/ventas': return <InformesScreen vistaInicial="ventas" />;
       case 'informes/compras': return <InformesScreen vistaInicial="compras" />;
       case 'informes/stock': return <InformesScreen vistaInicial="stock" />;
+      case 'informes/facturacion': return <FacturacionScreen />;
+      case 'informes/cuentas-socios': return <CuentasSociosScreen />;
       case 'consola': return <ConsolaScreen />;
       case 'web': case 'web/articulos': case 'web/preparar': return <WebScreen />;
       case 'galeria': return <GaleriaScreen />;

@@ -32,13 +32,14 @@ import { EtiquetasService } from './compras/etiquetas.service';
 import { TiendasModule } from './tiendas/tiendas.module';
 import { DependientesModule } from './dependientes/dependientes.module';
 import { FacturacionModule } from './facturacion/facturacion.module';
+import { CuentasModule } from './cuentas/cuentas.module';
 import { WebController } from './web/web.controller';
 import { EtiquetasPlantillasController } from './etiquetas/etiquetas-plantillas.controller';
 import { CatalogoController } from './catalogo/catalogo.controller';
 import { CatalogoService } from './catalogo/catalogo.service';
 
 @Module({
-  imports: [ScheduleModule.forRoot(), AuthModule, TiendasModule, DependientesModule, FacturacionModule],
+  imports: [ScheduleModule.forRoot(), AuthModule, TiendasModule, DependientesModule, FacturacionModule, CuentasModule],
   controllers: [AppController, CatalogosController, ArticulosController, StockController, ProveedoresController, ComprasController, VentasController, ClientesController, UsuariosController, CajasController, CajaDiariaController, ReservasController, PagosController, AuditoriaController, CsvController, ExportacionesController, ConsolaController, ConfiguracionController, AutomatizacionesController, AuthController, WebController, EtiquetasPlantillasController, CatalogoController],
   providers: [AppService, PrismaService, ComprasDocumentosService, ArticulosDocumentosService, EtiquetasService, AutomatizacionesService, CatalogoService],
 })

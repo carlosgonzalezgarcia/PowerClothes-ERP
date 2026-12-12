@@ -157,6 +157,7 @@ model Articulo {
   reservas         Reserva[]
   publicacionesWeb PublicacionWeb[]
   clasificaciones  ClasificacionArticulo[]
+  lineasAbono      LineaAbono[]
 
   createdAt     DateTime        @default(now())
   updatedAt     DateTime        @updatedAt
@@ -179,6 +180,7 @@ model ArticuloTalla {
   lineasCompra  LineaCompra[]
   lineasVenta   LineaVenta[]
   reservas      Reserva[]
+  lineasAbono   LineaAbono[]
   createdAt     DateTime   @default(now())
   updatedAt     DateTime   @updatedAt
 
@@ -196,6 +198,8 @@ model MovimientoStock {
   articuloTalla ArticuloTalla? @relation(fields: [articuloTallaId], references: [id], onDelete: SetNull)
   compraId    String?
   compra      Compra?    @relation(fields: [compraId], references: [id], onDelete: SetNull)
+  abonoId     String?
+  abono       Abono?     @relation(fields: [abonoId], references: [id], onDelete: SetNull)
   temporadaId String?
   temporada   Temporada? @relation(fields: [temporadaId], references: [id], onDelete: SetNull)
   tipo        String     @db.VarChar(30)
@@ -209,6 +213,7 @@ model MovimientoStock {
   @@index([articuloId, createdAt])
   @@index([articuloTallaId])
   @@index([compraId])
+  @@index([abonoId])
   @@index([temporadaId])
 }
 
@@ -261,6 +266,106 @@ model LineaCompra {
   descuentoPct  Decimal   @db.Decimal(5, 2) @default(0)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
+}
+
+/// Registro fiscal de una factura física. Puede ser de compra, de venta o
+/// un gasto. No sustituye al ticket de venta ni al documento de compra.
+model Factura {
+  id            String    @id @default(cuid())
+  tipo          String    @default("COMPRA") @db.VarChar(20)
+  numero        String    @db.VarChar(80)
+  fecha         DateTime  @default(now())
+  contraparte   String    @db.VarChar(150)
+  cif           String?   @db.VarChar(40)
+  baseImponible Decimal   @db.Decimal(12, 2)
+  ivaPct        Decimal   @default(21) @db.Decimal(5, 2)
+  cuotaIva      Decimal   @db.Decimal(12, 2)
+  total         Decimal   @db.Decimal(12, 2)
+  estado        String    @default("pendiente") @db.VarChar(20)
+  fechaPago     DateTime?
+  ubicacion     String?   @db.VarChar(160)
+  notas         String?   @db.Text
+  activo        Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([fecha])
+  @@index([tipo, estado])
+  @@index([contraparte])
+}
+
+/// Proyecto o cuenta compartida con un socio. Los abonos se acumulan aquí
+/// para poder calcular cuánto se debe sin usar compras ficticias.
+model Proyecto {
+  id        String   @id @default(cuid())
+  nombre    String   @unique @db.VarChar(120)
+  socio     String?  @db.VarChar(120)
+  tiendaId  String?
+  tienda    Tienda?  @relation(fields: [tiendaId], references: [id], onDelete: SetNull)
+  notas     String?  @db.Text
+  activo    Boolean  @default(true)
+  abonos    Abono[]
+  pagos     PagoProyecto[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tiendaId])
+}
+
+/// Reparto de mercancía a un proyecto/socio. En borrador no toca stock; al
+/// aplicarse descuenta las unidades y deja movimientos trazables.
+model Abono {
+  id         String            @id @default(cuid())
+  proyectoId String
+  proyecto   Proyecto          @relation(fields: [proyectoId], references: [id])
+  referencia String            @db.VarChar(80)
+  fecha      DateTime          @default(now())
+  total      Decimal           @db.Decimal(12, 2)
+  estado     String            @default("borrador") @db.VarChar(20)
+  notas      String?           @db.Text
+  lineas     LineaAbono[]
+  movimientos MovimientoStock[]
+  activo     Boolean           @default(true)
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+
+  @@index([proyectoId, fecha])
+  @@index([estado])
+}
+
+model LineaAbono {
+  id             String        @id @default(cuid())
+  abonoId        String
+  abono          Abono         @relation(fields: [abonoId], references: [id], onDelete: Cascade)
+  articuloId     String
+  articulo       Articulo      @relation(fields: [articuloId], references: [id])
+  articuloTallaId String?
+  articuloTalla  ArticuloTalla? @relation(fields: [articuloTallaId], references: [id], onDelete: SetNull)
+  cantidad       Int
+  precioCoste    Decimal       @db.Decimal(10, 2)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([abonoId])
+  @@index([articuloId])
+}
+
+/// Pago o ajuste manual sobre la cuenta de un proyecto. Un pago reduce la
+/// deuda; un ajuste puede sumar o restar según su importe.
+model PagoProyecto {
+  id         String   @id @default(cuid())
+  proyectoId String
+  proyecto   Proyecto @relation(fields: [proyectoId], references: [id], onDelete: Cascade)
+  fecha      DateTime @default(now())
+  importe    Decimal  @db.Decimal(12, 2)
+  tipo       String   @default("PAGO") @db.VarChar(20)
+  concepto   String   @db.VarChar(255)
+  notas      String?  @db.Text
+  activo     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([proyectoId, fecha])
 }
 
 model Venta {
@@ -479,6 +584,7 @@ model Tienda {
   impresoras  Impresora[]
   cajas       Caja[]
   ventas      Venta[]
+  proyectos   Proyecto[]
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
 }
